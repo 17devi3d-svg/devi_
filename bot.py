@@ -1,29 +1,44 @@
 import discord
+from discord.ext import commands
 from bot_logic import gen_pass
 from settings import settings
+def gen_pass(pass_length):
+    elements = "+-/*!&$#?=@<>"
+    password = ""
 
-# Variabel intents menyimpan hak istimewa bot
+    for i in range(pass_length):
+        password += random.choice(elements)
+
+    return password
 intents = discord.Intents.default()
-# Mengaktifkan hak istimewa message-reading
 intents.message_content = True
-# Membuat bot di variabel klien dan mentransfernya hak istimewa
-client = discord.Client(intents=intents)
 
-@client.event
+bot = commands.Bot(command_prefix='$', intents=intents)
+
+@bot.event
 async def on_ready():
-    print(f'Kita telah masuk sebagai {client.user}')
+    print(f'We have logged in as {bot.user}')
 
-@client.event
-async def on_message(message):
-    if message.author == client.user:
-        return
-    if message.content.startswith('$halo'):
-        await message.channel.send("Hi!")
-    elif message.content.startswith('$bye'):
-        await message.channel.send("\U0001f642")
-    elif message.content.startswith('$check'):
-        await message.channel.send("test")
-    else:
-        await message.channel.send("Password kamu"+gen_pass(10))
+@bot.command()
+async def hello(ctx):
+    await ctx.send(f'Hi! I am a bot {bot.user}!')
+
+@bot.command()
+async def heh(ctx, count_heh = 5):
+    await ctx.send("he" * count_heh)
+
+def gen_cartoon_quote(kartun):
+    data_quote = {
+        "spongebob": [
+            {"character": "Spongebob", 
+             "quote": "Aku siap! aku siap!"},
+            {"character": "Patrick Star",
+              "quote": "Pemujaan yang berlebihan itu tidak sehat."},
+            {"character": "Squidward", 
+             "quote": "Berhenti bersikap seperti anak kecil."},
+            {"character": "Mr. Krab",
+              "quote": "Uang lebih manis daripada madu!"}
         
-client.run(settings['token'])
+    }
+
+bot.run(setting['token'])
